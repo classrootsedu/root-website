@@ -13,6 +13,8 @@
 		name: SITE_NAME,
 		url: SITE_URL,
 		description: SITE_DESCRIPTION,
+		logo: `${SITE_URL}/favicon.svg`,
+		image: `${SITE_URL}/og-cover.png`,
 		knowsAbout: [
 			'AI tutoring systems',
 			'Adaptive learning',
