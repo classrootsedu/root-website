@@ -16,6 +16,14 @@ concurrency:
 permissions:
   contents: read
 
+# Not secrets: an Amplify app id and a bucket name are identifiers, not
+# credentials. Keeping them unmasked makes deployment failures diagnosable.
+env:
+  AWS_REGION: us-east-1
+  AMPLIFY_APP_ID: d24akyuma5q1jo
+  DEPLOY_BUCKET: classrootsedu-root-website-deployments
+  SITE_URL: https://classrootsedu.com
+
 jobs:
   deploy:
     name: Build & deploy to Amplify
@@ -46,19 +54,19 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: us-east-1
+          aws-region: ${{ env.AWS_REGION }}
 
       - name: Upload bundle
-        run: aws s3 cp site.zip "s3://${{ secrets.DEPLOY_BUCKET }}/site-${GITHUB_SHA}.zip"
+        run: aws s3 cp site.zip "s3://${DEPLOY_BUCKET}/site-${GITHUB_SHA}.zip"
 
       - name: Start Amplify deployment
         id: start
         run: |
           set -euo pipefail
           job_id=$(aws amplify start-deployment \
-            --app-id "${{ secrets.AMPLIFY_APP_ID }}" \
+            --app-id "$AMPLIFY_APP_ID" \
             --branch-name main \
-            --source-url "s3://${{ secrets.DEPLOY_BUCKET }}/site-${GITHUB_SHA}.zip" \
+            --source-url "s3://${DEPLOY_BUCKET}/site-${GITHUB_SHA}.zip" \
             --query 'jobSummary.jobId' --output text)
           echo "job_id=$job_id" >> "$GITHUB_OUTPUT"
           echo "Started Amplify job $job_id"
@@ -68,7 +76,7 @@ jobs:
           set -euo pipefail
           for _ in $(seq 1 60); do
             status=$(aws amplify get-job \
-              --app-id "${{ secrets.AMPLIFY_APP_ID }}" \
+              --app-id "$AMPLIFY_APP_ID" \
               --branch-name main \
               --job-id "${{ steps.start.outputs.job_id }}" \
               --query 'job.summary.status' --output text)
@@ -90,7 +98,7 @@ jobs:
           for path in / /platform /technology /about /contact \
                       /legal/privacy /legal/terms /legal/accessibility; do
             code=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 5 \
-              "https://classrootsedu.com${path}")
+              "${SITE_URL}${path}")
             echo "$code  $path"
             [ "$code" = "200" ] || fail=1
           done
