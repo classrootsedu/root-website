@@ -1,39 +1,45 @@
-name: CI/CD Pipeline
+name: CI
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
 
 jobs:
-  check-and-build:
-    name: Check & Build
+  build:
+    name: Typecheck & build
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
+          cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
 
-      - name: Typecheck and lint
+      - name: Typecheck
         run: npm run check
 
-      - name: Build site
+      - name: Build
         run: npm run build
 
-      - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+      - name: Verify expected pages were prerendered
+        run: |
+          set -euo pipefail
+          for page in index about contact platform technology 404 \
+                      legal/privacy legal/terms legal/accessibility; do
+            if [ ! -f "build/${page}.html" ]; then
+              echo "::error::Missing prerendered page: build/${page}.html"
+              exit 1
+            fi
+          done
+          echo "All expected pages present."
+
+      - uses: actions/upload-artifact@v4
         with:
-          name: build-artifact
+          name: site
           path: build/
-          retention-days: 1
+          retention-days: 5

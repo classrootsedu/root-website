@@ -2,3 +2,13 @@ node_modules
 .svelte-kit
 build
 .env
+.env.*
+!.env.example
+
+# Deploy artifacts
+site.zip
+deploy.json
+
+# Agent scratch
+.superpowers
+.DS_Store

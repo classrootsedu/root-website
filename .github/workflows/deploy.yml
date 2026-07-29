@@ -1,0 +1,97 @@
+name: Deploy
+
+# The GitHub organisation disables deploy keys, so Amplify cannot pull from the
+# repository itself. This workflow performs the build here and hands Amplify a
+# finished bundle instead.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build & deploy to Amplify
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://classrootsedu.com
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run check
+
+      - name: Build
+        run: npm run build
+
+      - name: Package build output
+        run: cd build && zip -qr ../site.zip .
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Upload bundle
+        run: aws s3 cp site.zip "s3://${{ secrets.DEPLOY_BUCKET }}/site-${GITHUB_SHA}.zip"
+
+      - name: Start Amplify deployment
+        id: start
+        run: |
+          set -euo pipefail
+          job_id=$(aws amplify start-deployment \
+            --app-id "${{ secrets.AMPLIFY_APP_ID }}" \
+            --branch-name main \
+            --source-url "s3://${{ secrets.DEPLOY_BUCKET }}/site-${GITHUB_SHA}.zip" \
+            --query 'jobSummary.jobId' --output text)
+          echo "job_id=$job_id" >> "$GITHUB_OUTPUT"
+          echo "Started Amplify job $job_id"
+
+      - name: Wait for deployment to finish
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 60); do
+            status=$(aws amplify get-job \
+              --app-id "${{ secrets.AMPLIFY_APP_ID }}" \
+              --branch-name main \
+              --job-id "${{ steps.start.outputs.job_id }}" \
+              --query 'job.summary.status' --output text)
+            echo "status=$status"
+            case "$status" in
+              SUCCEED) echo "Deployment succeeded."; exit 0 ;;
+              FAILED|CANCELLED) echo "::error::Deployment $status"; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "::error::Timed out waiting for deployment"
+          exit 1
+
+      - name: Smoke-test the live site
+        run: |
+          set -euo pipefail
+          sleep 15
+          fail=0
+          for path in / /platform /technology /about /contact \
+                      /legal/privacy /legal/terms /legal/accessibility; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 5 \
+              "https://classrootsedu.com${path}")
+            echo "$code  $path"
+            [ "$code" = "200" ] || fail=1
+          done
+          [ "$fail" = "0" ] || { echo "::error::One or more pages did not return 200"; exit 1; }

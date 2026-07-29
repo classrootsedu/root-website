@@ -1,33 +1,61 @@
 <script lang="ts">
-  const year = new Date().getFullYear();
+	import Logo from './Logo.svelte';
+	import { CONTACT_EMAIL, FOOTER_LINKS, SITE_TAGLINE } from '$lib/content/site';
+
+	const year = new Date().getFullYear();
+	const groups = Object.entries(FOOTER_LINKS);
 </script>
 
-<footer class="bg-slate-900 py-12 mt-auto">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-      <div>
-        <h3 class="text-white text-lg font-bold mb-4">ClassRoots Edu</h3>
-        <p class="text-slate-400 text-sm">Empowering the next generation of education through AI and robust digital infrastructure.</p>
-      </div>
-      <div>
-        <h3 class="text-white text-lg font-bold mb-4">Links</h3>
-        <ul class="space-y-2">
-          <li><a href="/about" class="text-slate-400 hover:text-white text-sm">About Us</a></li>
-          <li><a href="/services" class="text-slate-400 hover:text-white text-sm">Services</a></li>
-          <li><a href="/contact" class="text-slate-400 hover:text-white text-sm">Contact</a></li>
-        </ul>
-      </div>
-      <div>
-        <h3 class="text-white text-lg font-bold mb-4">Legal</h3>
-        <ul class="space-y-2">
-          <li><a href="/legal/privacy" class="text-slate-400 hover:text-white text-sm">Privacy Policy</a></li>
-          <li><a href="/legal/terms" class="text-slate-400 hover:text-white text-sm">Terms of Service</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="mt-8 border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center">
-      <p class="text-slate-400 text-sm">&copy; {year} ClassRoots Edu. All rights reserved.</p>
-      <p class="text-slate-400 text-sm mt-2 md:mt-0"><a href="mailto:devs@classrootsedu.com" class="hover:text-white">devs@classrootsedu.com</a></p>
-    </div>
-  </div>
+<footer class="border-t border-[#1b1f2e] bg-[#08090f]">
+	<div class="section !py-14">
+		<div class="grid grid-cols-2 gap-10 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+			<div class="col-span-2 md:col-span-1">
+				<a href="/" class="mb-4 flex items-center gap-2.5" aria-label="ClassRoots Edu home">
+					<Logo class="h-8 w-8 shrink-0" variant="footer" />
+					<span class="text-base font-bold tracking-tight">
+						ClassRoots&nbsp;<span class="gradient-text">Edu</span>
+					</span>
+				</a>
+				<p class="max-w-xs text-sm leading-relaxed text-[#8b93ab]">
+					{SITE_TAGLINE}. Building the adaptive tutoring, curriculum intelligence and school
+					systems that classrooms depend on.
+				</p>
+				<a
+					href="mailto:{CONTACT_EMAIL}"
+					class="mt-5 inline-block text-sm font-medium text-[#2dd4bf] transition-colors hover:text-white"
+				>
+					{CONTACT_EMAIL}
+				</a>
+			</div>
+
+			{#each groups as [heading, links] (heading)}
+				<div>
+					<h2 class="mb-4 text-xs font-semibold tracking-[0.12em] text-white uppercase">
+						{heading}
+					</h2>
+					<ul class="space-y-2.5">
+						{#each links as link (link.href)}
+							<li>
+								<a
+									href={link.href}
+									class="text-sm text-[#8b93ab] transition-colors hover:text-[#2dd4bf]"
+								>
+									{link.label}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</div>
+			{/each}
+		</div>
+
+		<div
+			class="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#1b1f2e] pt-7 md:flex-row"
+		>
+			<p class="text-sm text-[#8b93ab]">
+				&copy; {year} ClassRoots Edu. All rights reserved.
+			</p>
+			<p class="text-sm text-[#8b93ab]">Built for learners, teachers and the schools behind them.</p>
+		</div>
+	</div>
 </footer>
