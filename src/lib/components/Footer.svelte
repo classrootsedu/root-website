@@ -27,7 +27,7 @@
     </div>
     <div class="mt-8 border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center">
       <p class="text-slate-400 text-sm">&copy; {year} ClassRoots Edu. All rights reserved.</p>
-      <p class="text-slate-400 text-sm mt-2 md:mt-0">devs@classrootsedu.com</p>
+      <p class="text-slate-400 text-sm mt-2 md:mt-0"><a href="mailto:devs@classrootsedu.com" class="hover:text-white">devs@classrootsedu.com</a></p>
     </div>
   </div>
 </footer>

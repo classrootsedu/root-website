@@ -10,7 +10,7 @@
           <span class="font-bold text-xl text-slate-900">ClassRoots Edu</span>
         </a>
       </div>
-      <div class="hidden sm:ml-6 sm:flex sm:space-x-8 items-center">
+      <div class="sm:ml-6 flex space-x-4 sm:space-x-8 items-center">
         <a href="/about" class="text-slate-500 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-medium">About</a>
         <a href="/services" class="text-slate-500 hover:text-slate-900 px-3 py-2 rounded-md text-sm font-medium">Services</a>
         <a href="/contact" class="bg-blue-600 text-white hover:bg-blue-700 px-4 py-2 rounded-md text-sm font-medium transition-colors">Contact</a>
